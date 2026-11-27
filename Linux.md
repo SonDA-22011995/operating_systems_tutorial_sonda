@@ -685,6 +685,9 @@
       - [DHCP Process (DORA)](#dhcp-process-dora)
       - [DHCP Packet Analysis Using Wireshark](#dhcp-packet-analysis-using-wireshark)
         - [Why are only two messages (DHCP Request, DHCP Acknowledge) captured instead of four?](#why-are-only-two-messages-dhcp-request-dhcp-acknowledge-captured-instead-of-four)
+      - [Inspecting DHCP Logs on Ubuntu](#inspecting-dhcp-logs-on-ubuntu)
+        - [Using systemd-networkd.service](#using-systemd-networkdservice)
+        - [Using NetworkManager.service](#using-networkmanagerservice)
 - [Introducing the Linux shell](#introducing-the-linux-shell)
   - [What is a shell?](#what-is-a-shell)
   - [Identifying Commands](#identifying-commands)
@@ -9879,6 +9882,27 @@ sudo ip route add 192.168.2.0/24 via 192.168.1.5 dev eth0
 
 ![DHCP Acknowledge](static/images/image_0126.png)
 
+
+#### Inspecting DHCP Logs on Ubuntu 
+
+##### Using systemd-networkd.service
+
+- Command: `journalctl -u systemd-networkd`
+  - Display logs from the current boot: `journalctl -u systemd-networkd -b`
+  - Display the latest 50 log entries: `journalctl -u systemd-networkd -n 50`
+  - Follow logs in real time: `journalctl -u systemd-networkd -f`
+
+- Understanding DHCP Log Messages
+
+| Log event                  | Meaning                                       |
+| -------------------------- | --------------------------------------------- |
+| Link is available          | Network interface is connected and available. |
+| DHCP address acquired      | DHCP successfully assigned an IP address.     |
+| DHCP lease lost            | The DHCP lease was lost or released.          |
+| Network device disabled    | Network interface was disabled.               |
+| Network device reconnected | Network interface reconnected to the network. |
+
+##### Using NetworkManager.service
 
 # Introducing the Linux shell
 
