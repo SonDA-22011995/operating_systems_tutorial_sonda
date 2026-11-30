@@ -1522,7 +1522,7 @@ sudo cd vandtt
 - We should only use the `visudo` command to safely edit this file. `visudo` creates a temporary file and performs a syntax check before saving. If you make a mistake that would create a syntax error, the system will alert you and refuse to save the changes, preventing you from accidentally locking yourself out of administrative access
 - We can allow access for specific users or groups
 - A standard line in the `/etc/sudoers` file follows this structure: 
-  - `[User] [Host]=([RunAsUser]:[RunAsGroup]) [Options] [Command1,Command2....]`
+  - `[User] [Host]=([RunAsUser]:[RunAsGroup]) [Option1: Option2: ...] [Command1,Command2...]`
 - We can also specify `NOPASSWD:`, to allow sudo without a password (potential security risk). This might also be a security issue:
   - I could also remove any program I want
   - I could install any program I want
@@ -1536,6 +1536,21 @@ sudo cd vandtt
 | RunAs      | (Optional) Defines which user/group the command runs as. Defaults to root.  If we don't specify this, we can only sudo into the root user|
 | Options    | Directives like `NOPASSWD:` to override password requirements.             |
 | Command    | One or more specific command paths, The specific binary path or `ALL` for every command. Multiple commands can be specified in a single rule, separated by commas `,` |
+
+- Common sudoers Options (Tags)
+
+| Option          | Description                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `NOPASSWD:`     | Does not require a password when executing the specified command.                                           |
+| `PASSWD:`       | Requires a password when executing the specified command.                                                   |
+| `NOEXEC:`       | Attempts to prevent the command from executing other programs. Requires platform support.                   |
+| `EXEC:`         | Enables command execution, overriding a preceding `NOEXEC:` tag.                                            |
+| `SETENV:`       | Allows the user to set environment variables for the command and disables certain environment restrictions. |
+| `NOSETENV:`     | Prevents the user from using the `SETENV` privilege for the command.                                        |
+| `LOG_INPUT:`    | Enables logging of the command's input.                                                                     |
+| `NOLOG_INPUT:`  | Disables logging of the command's input.                                                                    |
+| `LOG_OUTPUT:`   | Enables logging of the command's output.                                                                    |
+| `NOLOG_OUTPUT:` | Disables logging of the command's output.                                                                   |
 
 ```bash
 jannis ALL= NOPASSWD: /usr/bin/apt-get 
@@ -1572,6 +1587,7 @@ sonda ALL= (ALL:ALL) NOPASSWD: ALL
 
 john ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx, /usr/bin/systemctl status nginx, /usr/bin/systemctl reload nginx
 
+john ALL=(root) NOPASSWD: NOEXEC: /usr/bin/systemctl restart nginx, PASSWD: /usr/bin/systemctl status nginx
 ```
 
 
