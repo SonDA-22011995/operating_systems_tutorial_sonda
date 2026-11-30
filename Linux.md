@@ -1521,7 +1521,8 @@ sudo cd vandtt
 #### Those are configured in the file `/etc/sudoers`
 - We should only use the `visudo` command to safely edit this file. `visudo` creates a temporary file and performs a syntax check before saving. If you make a mistake that would create a syntax error, the system will alert you and refuse to save the changes, preventing you from accidentally locking yourself out of administrative access
 - We can allow access for specific users or groups
-- A standard line in the `/etc/sudoers` file follows this structure: `[User] [Host] = ([RunAsUser]:[RunAsGroup]) [Options] [Command]`
+- A standard line in the `/etc/sudoers` file follows this structure: 
+  - `[User] [Host]=([RunAsUser]:[RunAsGroup]) [Options] [Command]`
 - We can also specify `NOPASSWD:`, to allow sudo without a password (potential security risk). This might also be a security issue:
   - I could also remove any program I want
   - I could install any program I want
@@ -1534,7 +1535,7 @@ sudo cd vandtt
 | Host       | The hostname the rule applies to. Usually set to `ALL` to work everywhere.  |
 | RunAs      | (Optional) Defines which user/group the command runs as. Defaults to root.  If we don't specify this, we can only sudo into the root user|
 | Options    | Directives like `NOPASSWD:` to override password requirements.             |
-| Command    | The specific binary path or `ALL` for every command.                        |
+| Command    | One or more specific command paths, The specific binary path or `ALL` for every command. Multiple commands can be specified in a single rule, separated by commas `,` |
 
 ```bash
 jannis ALL= NOPASSWD: /usr/bin/apt-get 
@@ -1562,6 +1563,15 @@ sudo visudo /etc/sudoers.d/sonda
 # In the /etc/sudoers.d/sonda file, you can add the following command
 # Allow sonda user to execute any command without password
 sonda ALL= (ALL:ALL) NOPASSWD: ALL
+```
+
+- Other example
+
+```bash
+# in the /etc/sudoers.d/nginx_rules
+
+john ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx, /usr/bin/systemctl status nginx, /usr/bin/systemctl reload nginx
+
 ```
 
 
@@ -9886,6 +9896,9 @@ sudo ip route add 192.168.2.0/24 via 192.168.1.5 dev eth0
 #### Inspecting DHCP Logs on Ubuntu 
 
 ##### Using systemd-networkd.service
+
+- First, check the status of the `systemd-networkd` service
+  - `systemctl status systemd-networkd`
 
 - Command: `journalctl -u systemd-networkd`
   - Display logs from the current boot: `journalctl -u systemd-networkd -b`
