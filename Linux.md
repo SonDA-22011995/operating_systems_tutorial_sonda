@@ -1522,7 +1522,7 @@ sudo cd vandtt
 - We should only use the `visudo` command to safely edit this file. `visudo` creates a temporary file and performs a syntax check before saving. If you make a mistake that would create a syntax error, the system will alert you and refuse to save the changes, preventing you from accidentally locking yourself out of administrative access
 - We can allow access for specific users or groups
 - A standard line in the `/etc/sudoers` file follows this structure: 
-  - `[User] [Host]=([RunAsUser]:[RunAsGroup]) [Options] [Command]`
+  - `[User] [Host]=([RunAsUser]:[RunAsGroup]) [Options] [Command1,Command2....]`
 - We can also specify `NOPASSWD:`, to allow sudo without a password (potential security risk). This might also be a security issue:
   - I could also remove any program I want
   - I could install any program I want
