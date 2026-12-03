@@ -9933,6 +9933,56 @@ sudo ip route add 192.168.2.0/24 via 192.168.1.5 dev eth0
 
 ##### Using NetworkManager.service
 
+- Linux distributions use different tools to manage network connections. Two common network management solutions are:
+  - `systemd-networkd`: A systemd component responsible for managing network configurations.
+  - `NetworkManager`: A network management service that provides broader network management functionality.
+
+- Different Linux distributions may choose different tools as their default network manager.
+  - CentOS / RHEL commonly use NetworkManager.
+  - Ubuntu Server can use systemd-networkd or NetworkManager, depending on the installation and configuration.
+
+- Why Do Linux Distributions Use NetworkManager?
+  - NetworkManager provides more networking functionality in a single component.
+
+| Feature                      | systemd-networkd                   | NetworkManager               |
+| ---------------------------- | ---------------------------------- | ---------------------------- |
+| Network interface management | Yes                                | Yes                          |
+| DHCP client                  | Yes                                | Yes                          |
+| Static IP configuration      | Yes                                | Yes                          |
+| DNS integration              | Uses `systemd-resolved` separately | Integrated management        |
+| Wi-Fi management             | Limited                            | Yes                          |
+| VPN management               | Requires additional components     | Supports VPN integrations    |
+| Network connection profiles  | Basic configuration                | Advanced connection profiles |
+
+- Practical Commands Cheat Sheet
+
+| Command                               | Description                    |
+| ------------------------------------- | ------------------------------ |
+| `systemctl status NetworkManager`     | Check NetworkManager status    |
+| `systemctl restart NetworkManager`    | Restart NetworkManager         |
+| `journalctl -u NetworkManager`        | View NetworkManager logs       |
+| `journalctl -b -u NetworkManager`     | View logs since boot           |
+| `journalctl -f -u NetworkManager`     | Follow logs in real time       |
+| `journalctl -u NetworkManager -n 100` | Display the latest 100 entries |
+| `nmcli device status`                 | Display network devices        |
+| `nmcli connection show`               | Display network connections    |
+
+- Understanding NetworkManager Logs
+  - When inspecting NetworkManager logs, you may encounter several important events.
+
+| Log event                | Meaning                                       |
+| ------------------------ | --------------------------------------------- |
+| NetworkManager starting  | NetworkManager service is starting            |
+| Reading configuration    | Loading network configuration files           |
+| Initializing hardware    | Detecting and initializing network interfaces |
+| DHCP client started      | Starting the DHCP process                     |
+| New Ethernet device      | Detecting a network interface                 |
+| Preparing connection     | Preparing to establish a network connection   |
+| IP configuration started | Beginning IP address configuration            |
+| DHCP lease obtained      | Successfully obtaining an IP address          |
+| DHCP lease renewed       | Renewing the existing DHCP lease              | 
+
+
 # Introducing the Linux shell
 
 ## What is a shell?
