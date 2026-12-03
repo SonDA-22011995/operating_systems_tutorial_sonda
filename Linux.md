@@ -688,6 +688,11 @@
       - [Inspecting DHCP Logs on Ubuntu](#inspecting-dhcp-logs-on-ubuntu)
         - [Using systemd-networkd.service](#using-systemd-networkdservice)
         - [Using NetworkManager.service](#using-networkmanagerservice)
+    - [The Ping Application (ICMP)](#the-ping-application-icmp)
+      - [What is Ping?](#what-is-ping)
+      - [How to Use Ping](#how-to-use-ping)
+      - [Understanding Ping Failures](#understanding-ping-failures)
+      - [Practical Commands Cheat Sheet](#practical-commands-cheat-sheet)
 - [Introducing the Linux shell](#introducing-the-linux-shell)
   - [What is a shell?](#what-is-a-shell)
   - [Identifying Commands](#identifying-commands)
@@ -9982,6 +9987,69 @@ sudo ip route add 192.168.2.0/24 via 192.168.1.5 dev eth0
 | DHCP lease obtained      | Successfully obtaining an IP address          |
 | DHCP lease renewed       | Renewing the existing DHCP lease              | 
 
+
+### The Ping Application (ICMP)
+
+#### What is Ping?
+
+- Ping is a Layer 3 (Network Layer) application used to test connectivity between two computers or network devices.
+- Ping uses ICMP (Internet Control Message Protocol).
+  - ICMP is a network-layer protocol used for communication, diagnostics, and reporting network conditions.
+  - Ping uses two important ICMP message types:
+    - Echo Request (Type 8): The source computer sends an ICMP Echo Request to the destination.
+    - Echo Reply (Type 0): The destination responds with an ICMP Echo Reply if it allows and supports the request.
+- It helps us determine:
+  - Whether a remote host is reachable.
+  - Whether a server is responding.
+  - How long it takes for data to travel to a destination and return.
+  - Whether there may be network connectivity problems.
+
+#### How to Use Ping
+
+- You can ping an IP address or a hostname/domain name.
+
+- When you ping a hostname or domain:
+  - The system resolves the hostname using DNS.
+  - DNS returns the corresponding IP address.
+  - Ping sends ICMP messages to that IP address.
+
+```bash
+# Ping an IP address
+ping 8.8.8.8
+
+# Ping a domain name
+ping google.com
+```
+
+#### Understanding Ping Failures
+
+- An important concept: If ping fails, it does not necessarily mean the destination is unreachable.
+- There are several possible reasons:
+
+| Reason              | Explanation                                        |
+| ------------------- | -------------------------------------------------- |
+| Destination is down | The remote computer is offline.                    |
+| Network failure     | There is a connectivity problem along the route.   |
+| Firewall            | A firewall blocks ICMP messages.                   |
+| ICMP disabled       | The destination does not respond to Echo Requests. |
+| Packet loss         | ICMP packets are lost during transmission.         |
+
+- Therefore, ping is useful for troubleshooting, but it should not be the only tool used to determine network connectivity.
+
+#### Practical Commands Cheat Sheet
+
+| Command                   | Description                                   |
+| ------------------------- | --------------------------------------------- |
+| `ping google.com`         | Continuously ping a host                      |
+| `ping -c 4 google.com`    | Send 4 packets and stop                       |
+| `ping -i 2 google.com`    | Set the interval between packets to 2 seconds |
+| `ping -W 3 google.com`    | Set the response timeout to 3 seconds         |
+| `ping -w 10 google.com`   | Stop ping after 10 seconds                    |
+| `ping -q -c 4 google.com` | Display only summary statistics               |
+| `ping -4 google.com`      | Force IPv4                                    |
+| `ping -6 google.com`      | Force IPv6                                    |
+| `ping -I eth0 google.com` | Use a specific network interface              |
+| `ping -s 1000 google.com` | Set packet payload size to 1000 bytes         |
 
 # Introducing the Linux shell
 
