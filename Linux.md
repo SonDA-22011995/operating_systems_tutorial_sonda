@@ -693,6 +693,16 @@
       - [How to Use Ping](#how-to-use-ping)
       - [Understanding Ping Failures](#understanding-ping-failures)
       - [Practical Commands Cheat Sheet](#practical-commands-cheat-sheet)
+    - [Traceroute – Network Diagnostic Tool](#traceroute--network-diagnostic-tool)
+      - [What is Traceroute?](#what-is-traceroute)
+      - [How to Use Traceroute](#how-to-use-traceroute)
+      - [Understanding Traceroute Output](#understanding-traceroute-output)
+      - [Different Network Paths](#different-network-paths)
+      - [Routing Problems Traceroute Can Help Identify](#routing-problems-traceroute-can-help-identify)
+      - [How Does Traceroute Work?](#how-does-traceroute-work)
+        - [Understanding TTL (Time To Live)](#understanding-ttl-time-to-live)
+        - [ICMP Time Exceeded](#icmp-time-exceeded)
+        - [Step-by-Step: How Traceroute Discovers Routers](#step-by-step-how-traceroute-discovers-routers)
 - [Introducing the Linux shell](#introducing-the-linux-shell)
   - [What is a shell?](#what-is-a-shell)
   - [Identifying Commands](#identifying-commands)
@@ -10050,6 +10060,146 @@ ping google.com
 | `ping -6 google.com`      | Force IPv6                                    |
 | `ping -I eth0 google.com` | Use a specific network interface              |
 | `ping -s 1000 google.com` | Set packet payload size to 1000 bytes         |
+
+### Traceroute – Network Diagnostic Tool
+
+#### What is Traceroute?
+
+- Traceroute is a network diagnostic tool used to identify the path that IP packets take from a source to a destination.
+- It helps network administrators:
+  - Identify routers (hops) along the network path.
+  - Measure network latency between the source and destination.
+  - Detect potential routing problems and network bottlenecks.
+  - Troubleshoot connectivity issues.
+
+#### How to Use Traceroute
+
+- Syntax: `traceroute [options] <destination>`
+  - Destination is a IP address or domain.
+
+- Common options
+  - `traceroute -m 50 google.com`: Set maximum number of hops
+  - `tracerouter -q 1 google.com`:	Number of probes per hop
+  - `tracerouter -I google.com`:	Use ICMP ECHO probes
+  - `tracerouter -T google.com`:	Use TCP SYN probes
+
+```bash
+traceroute google.com
+
+# traceroute to google.com (142.250.198.206), 30 hops max, 60 byte packets
+#  1  192.168.2.1 (192.168.2.1)  2.443 ms  2.446 ms  2.489 ms
+#  2  100.123.0.70 (100.123.0.70)  31.010 ms  20.323 ms  9.664 ms
+#  3  * * *
+#  4  * * *
+#  5  42.116.170.5 (42.116.170.5)  6.161 ms 42.116.170.7 (42.116.170.7)  5.201 ms 42.116.170.5 (42.116.170.5)  4.789 ms
+#  6  * * *
+#  7  118.69.189.86 (118.69.189.86)  6.362 ms 118.69.189.84 (118.69.189.84)  6.123 ms 118.69.189.86 (118.69.189.86)  5.593 ms
+#  8  * * *
+#  9  * * 118.69.253.73 (118.69.253.73)  22.462 ms
+# 10  118.69.253.73 (118.69.253.73)  26.228 ms * nchkgb-al-in-f14.1e100.net (142.250.198.206)  34.075 ms
+
+traceroute -q 2 google.com -m 50
+
+# traceroute to google.com (173.194.174.100), 50 hops max, 60 byte packets
+#  1  192.168.2.1 (192.168.2.1)  5.076 ms  4.926 ms
+#  2  100.123.0.70 (100.123.0.70)  5.500 ms  5.298 ms
+#  3  * *
+#  4  * *
+#  5  42.116.170.7 (42.116.170.7)  7.173 ms 42.116.170.5 (42.116.170.5)  4.463 ms
+#  6  * *
+#  7  118.69.189.86 (118.69.189.86)  7.988 ms 118.69.189.84 (118.69.189.84)  4.968 ms
+#  8  * *
+#  9  * *
+# 10  118.69.253.73 (118.69.253.73)  26.109 ms *
+# 11  * *
+# 12  td-in-f100.1e100.net (173.194.174.100)  34.402 ms  34.074 ms
+```
+
+#### Understanding Traceroute Output
+
+- Traceroute displays information about each hop along the network path.
+
+| Field                 | Description                                                                       | Example                     |
+| --------------------- | --------------------------------------------------------------------------------- | --------------------------- |
+| Hop Number            | Position of the router along the path.                                            | `1`, `2`, `3`               |
+| IP Address / Hostname | IP address or hostname of the router.                                             | `192.168.2.1 (192.168.2.1)`|
+| Round Trip Time (RTT) | Time taken for a probe packet to reach the router and for its response to return. | `16.635 ms`                 |
+| Asterisk (\*)         | The router did not respond within the timeout period.                             | `* * *`                     |
+
+#### Different Network Paths
+
+- Traceroute shows the path observed during a particular measurement.
+- However:
+  - Packets may take different routes to reach the same destination.
+  - Large websites use multiple servers across different geographical locations.
+  - DNS resolution may return different IP addresses.
+  - Load balancing can cause traffic to reach different servers.
+- Therefore, running traceroute multiple times may produce different results
+
+#### Routing Problems Traceroute Can Help Identify
+
+| Problem              | Description                                                |
+| -------------------- | ---------------------------------------------------------- |
+| High latency         | Significant increases in round-trip time between hops.     |
+| Network bottleneck   | A network segment potentially introduces additional delay. |
+| Routing loop         | Packets repeatedly pass through the same routers.          |
+| Packet filtering     | Routers or firewalls block traceroute probes or responses. |
+| Unresponsive routers | Some routers do not respond to traceroute requests.        |
+
+- Note: 
+  - An asterisk (***) does not necessarily indicate a network failure. Routers may simply be configured not to respond to traceroute probes.
+
+#### How Does Traceroute Work?
+
+- Traceroute does not trace a single packet traveling from source to destination.
+- Instead, it sends multiple probe packets with progressively increasing TTL (Time To Live) values to discover each router along the network path.
+
+##### Understanding TTL (Time To Live)
+
+- TTL is a field in the IP header that limits how many routers a packet can pass through.
+- Each router that forwards an IP packet decreases its TTL by 1.
+- When TTL reaches zero, the router:
+  - Discards the packet.
+  - Sends an ICMP Time Exceeded message back to the source
+- This mechanism prevents packets from circulating indefinitely due to routing loops.
+
+![Understanding TTL](static/images/image_0128.png)
+
+##### ICMP Time Exceeded
+
+- When a router receives a packet whose TTL reaches zero, it generates an ICMP Time Exceeded response.
+- The ICMP response contains:
+  - An ICMP message indicating that the TTL expired.
+  - Part of the original IP packet that caused the error
+- Why include the original packet?
+  - Because the source needs to identify which probe packet caused the error.
+
+![ICMP Time Exceeded](static/images/image_0127.png) 
+
+##### Step-by-Step: How Traceroute Discovers Routers
+
+- Step 1: Send a packet with TTL = 1
+  - Computer → Router 1
+  - **TTL = 1 → 0**
+  - Router 1 discards the packet and sends ICMP Time Exceeded.
+  - Result: We discover Router 1's IP address.
+
+- Step 2: Send a packet with TTL = 2
+  - Computer → Router 1 → Router 2
+  - **TTL = 2 → 1 → 0**
+  - Router 2 discards the packet and sends ICMP Time Exceeded.
+  - Result: We discover Router 2's IP address.
+
+- Step 3: Send a packet with TTL = 3
+  - Computer → Router 1 → Router 2 → Router 3
+  - **TTL = 3 → 2 → 1 → 0**
+  - Router 3 discards the packet and sends ICMP Time Exceeded.
+  - Result: We discover Router 3's IP address.
+
+- Step 4: Continue increasing TTL
+  - TTL = 4 → Discover Router 4.
+  - TTL = 5 → Discover Router 5.
+  - Continue until the destination responds.
 
 # Introducing the Linux shell
 
