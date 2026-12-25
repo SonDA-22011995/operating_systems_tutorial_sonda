@@ -814,6 +814,8 @@
   - [How to execute several commands](#how-to-execute-several-commands)
   - [Ending a Terminal Session](#ending-a-terminal-session)
   - [Searching History](#searching-history)
+  - [Essential Terminal Keyboard Shortcuts](#essential-terminal-keyboard-shortcuts)
+    - [Command Editing Shortcuts](#command-editing-shortcuts)
   - [Other](#other)
     - [The `echo` command](#the-echo-command)
     - [The `date` command](#the-date-command)
@@ -11460,6 +11462,22 @@ history | less
 ```
 
 - By default, bash stores the last 500 commands we have entered, though most modern distributions set this value to 1,000.
+
+
+## Essential Terminal Keyboard Shortcuts
+
+
+### Command Editing Shortcuts
+
+| Shortcut | Function |
+|---|---|
+| Ctrl + A | Move to the beginning of the line |
+| Ctrl + E | Move to the end of the line |
+| Ctrl + W | Delete the previous word |
+| Ctrl + U | Delete text before the cursor |
+| Ctrl + Y | Restore deleted text |
+| Ctrl + R | Search command history |
+| Ctrl + L | Clear the terminal screen |
 
 ## Other
 
