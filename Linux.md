@@ -10885,7 +10885,7 @@ export CITY='SONDA VO DOI'
 
 #### Non-Interactive Non-Login Shell
 
-- What it is: When a shell script is executed.
+- What it is: When a shell script is executed. (e.g `bash script.sh`)
 
 - Behavior: It doesn't load the standard startup files unless a specific environment variable `BASH_ENV` is set.
 
