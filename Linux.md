@@ -10885,13 +10885,13 @@ export CITY='SONDA VO DOI'
 
 #### Non-Interactive Non-Login Shell
 
-- What it is: When a shell script is executed. (e.g `bash script.sh`)
+- What it is: When a shell script is executed. (e.g run command `bash script.sh`)
 
 - Behavior: It doesn't load the standard startup files unless a specific environment variable `BASH_ENV` is set.
 
 #### Non-Interactive Login Shell
 
-- What it is: Very rare; used for specific remote command executions.
+- What it is: Very rare; used for specific remote command executions. (e.g run command `bash --login -c "whoami"`)
 
 ## Alias
 
