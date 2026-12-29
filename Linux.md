@@ -9456,12 +9456,13 @@ sudo ip neigh flush all
 - Important points:
   - A network interface can have multiple IP addresses.
   - Adding an IP address does not necessarily replace the existing address.
+  - The address added using this command is generally temporary and will not persist after a reboot (will be lost after a system reboot) unless configured through the system's network configuration (such as Netplan or NetworkManager).
 
 - Example: 
   - This command adds the IP address `192.168.2.199` with a `/24` prefix to the `eth2` interface.
   - We can verify the result using `ip addr show`
   - The `ip addr add` command requires elevated privileges, so we typically use `sudo`.
-  - The address added using this command is generally temporary and will not persist after a reboot unless configured through the system's network configuration.
+
 
 ```bash
 sudo ip addr add 192.168.2.199/24 dev eth2
