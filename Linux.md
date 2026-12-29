@@ -622,6 +622,7 @@
       - [Network Interface](#network-interface)
         - [Physical Network Interface](#physical-network-interface)
         - [Virtual Network Interface](#virtual-network-interface)
+      - [Identify the network interface](#identify-the-network-interface)
       - [Enabling and Disabling a Network Interface](#enabling-and-disabling-a-network-interface)
   - [Data Link Layer - Layer 2](#data-link-layer---layer-2)
     - [What is the Data Link Layer?](#what-is-the-data-link-layer)
@@ -666,6 +667,7 @@
       - [Removing an IP Address](#removing-an-ip-address)
       - [Dynamic IP Addresses and DHCP](#dynamic-ip-addresses-and-dhcp)
       - [DHCP Reservation](#dhcp-reservation)
+      - [Configure a Persistent Static IP Address Using Netplan](#configure-a-persistent-static-ip-address-using-netplan)
     - [Inspecting and Modifying Network Routes in Linux](#inspecting-and-modifying-network-routes-in-linux)
       - [What Is a Routing Table?](#what-is-a-routing-table)
       - [Inspecting the Routing Table](#inspecting-the-routing-table)
@@ -9030,6 +9032,20 @@ sudo apt install wireshark
   - VirtualBox adapter
   - Loopback interface
 
+#### Identify the network interface
+
+```bash
+sudo ip link show
+
+# 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+#     link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+# 2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000
+#     link/ether 08:00:27:d1:f3:c3 brd ff:ff:ff:ff:ff:ff
+# 3: enp0s8: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000
+#     link/ether 08:00:27:57:a9:86 brd ff:ff:ff:ff:ff:ff
+#     altname enx08002757a986
+
+```
 #### Enabling and Disabling a Network Interface 
 
 - From software, we cannot physically unplug a cable, but we can enable or disable a network interface
@@ -9536,6 +9552,62 @@ ip addr add 192.168.2.199/24 dev enp0s3
 | Requires DHCP | No | Yes |
 | Common use cases | Servers, network infrastructure | Clients or servers that need consistent addresses |
 | Potential IP conflicts | Possible if addresses are not coordinated | Possible if reservations and address pools are misconfigured |
+
+#### Configure a Persistent Static IP Address Using Netplan
+
+- Step 1: Check whether Netplan is installed
+
+```bash
+ls /etc/netplan/
+
+# 00-installer-config.yaml  01-network-manager-all.yaml
+```
+
+- Step 2: Edit the Netplan configuration file
+  - Open the configuration file:
+
+```bash
+sudo nano /etc/netplan/00-installer-config.yaml
+```
+
+- Step 3: Configure the static IP address
+
+```yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.1.100/24
+      routes:
+        - to: default
+          via: 192.168.1.1
+      nameservers:
+        addresses:
+          - 8.8.8.8
+          - 1.1.1.1
+```
+
+| Configuration  | Description                                         |
+| -------------- | --------------------------------------------------- |
+| `version: 2`   | Specifies the Netplan configuration format version. |
+| `ethernets`    | Defines Ethernet network interfaces.                |
+| `enp0s3`       | Specifies the network interface.                    |
+| `dhcp4: false` | Disables DHCP for IPv4.                             |
+| `addresses`    | Specifies static IP addresses.                      |
+| `routes`       | Defines network routes.                             |
+| `to: default`  | Defines the default route (`0.0.0.0/0`).            |
+| `via`          | Specifies the default gateway.                      |
+| `nameservers`  | Configures DNS servers.                             |
+| `renderer`     | Specifies the backend used to manage network interfaces (`networkd` or `NetworkManager`). |
+
+
+- Step 4: Apply the configuration
+  - Before applying the configuration, validate it `sudo netplan generate`
+  - Apply the configuration `sudo netplan apply` or `sudo netplan try`
+    - `netplan try` temporarily applies the configuration and asks for confirmation. If you do not confirm, it attempts to roll back the changes
 
 ### Inspecting and Modifying Network Routes in Linux
 
